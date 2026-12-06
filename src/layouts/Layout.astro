@@ -1,0 +1,32 @@
+---
+import '../styles/site.css';
+const { title, description = '记录 AI 编程、应用实践和技术学习。' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(/\/$/, '');
+const links = [
+  { href: base + '/', label: '首页', active: path === base },
+  { href: base + '/posts/', label: '文章', active: path.startsWith(base + '/posts') },
+  { href: base + '/about/', label: '关于', active: path === base + '/about' },
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>{title} · 星屑成图</title>
+  </head>
+  <body>
+    <a class="skip" href="#content">跳到正文</a>
+    <header class="shell masthead">
+      <a class="brand" href={base + '/'}><span aria-hidden="true">✦</span> 星屑成图</a>
+      <nav aria-label="主导航">
+        {links.map(({ href, label, active }) => <a href={href} aria-current={active ? 'page' : undefined}>{label}</a>)}
+      </nav>
+    </header>
+    <main id="content" class="shell"><slot /></main>
+    <footer class="shell footer"><span>星屑成图 · Stardust Atlas</span><a href="https://github.com/youguangsheng/stardust-atlas">GitHub</a></footer>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+export async function getStaticPaths() {
+  return (await getCollection('posts')).map(post => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.published.toISOString().slice(0, 10);
+---
+<Layout title={post.data.title} description={post.data.description}>
+  <article class="reading">
+    <header>
+      <time datetime={date}>{date}</time>
+      <h1 class="page-title">{post.data.title}</h1>
+      <p class="lede">{post.data.description}</p>
+      <ul class="tags" aria-label="主题">{post.data.tags.map((tag: string) => <li>{tag}</li>)}</ul>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Layout>

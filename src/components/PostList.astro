@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+const { limit } = Astro.props;
+const posts = (await getCollection('posts')).sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<ul class="post-list">
+  {posts.slice(0, limit ?? posts.length).map(({ id, data }) => (
+    <li>
+      <time datetime={data.published.toISOString().slice(0, 10)}>{data.published.toISOString().slice(0, 10)}</time>
+      <div>
+        <h3><a href={base + '/posts/' + id + '/'}>{data.title}</a></h3>
+        <p>{data.description}</p>
+        <ul class="tags" aria-label="主题">{data.tags.map(tag => <li>{tag}</li>)}</ul>
+      </div>
+    </li>
+  ))}
+</ul>
