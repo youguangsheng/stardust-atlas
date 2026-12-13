@@ -1,0 +1,66 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="导入旧文章">
+  <section class="reading">
+    <h1 class="page-title">导入旧文章</h1>
+    <p class="lede">选择 Markdown 文件，在浏览器中转换并下载。</p>
+    <form id="post-import">
+      <label>Markdown 文件 <input name="file" type="file" accept=".md,.markdown" required /></label>
+      <label>标题 <input name="title" placeholder="留空时读取原文标题" /></label>
+      <label>摘要 <textarea name="description" rows="3" placeholder="留空时读取原文摘要"></textarea></label>
+      <label>原始发布日期 <input name="date" type="date" /></label>
+      <label>文章路径 <input name="slug" placeholder="留空时使用原文路径或文件名" /></label>
+      <label>标签 <input name="tags" placeholder="多个标签用逗号分隔" /></label>
+      <button type="submit">生成并下载 Markdown</button>
+    </form>
+    <p id="post-import-status" role="status"></p>
+    <p>将下载的文件放入博客仓库的 <code>src/content/posts/</code>，提交后即可随博客发布。</p>
+  </section>
+</Layout>
+
+<script>
+  import { convertPost } from '../../lib/import-post.mjs';
+
+  const form = document.querySelector<HTMLFormElement>('#post-import')!;
+  const status = document.querySelector<HTMLElement>('#post-import-status')!;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const file = fields.get('file');
+    if (!(file instanceof File) || !/\.(md|markdown)$/i.test(file.name)) {
+      status.textContent = '请选择一个 Markdown 文件。';
+      return;
+    }
+    const field = (name: string) => String(fields.get(name) ?? '').trim() || undefined;
+
+    try {
+      const { slug, content } = convertPost(await file.text(), file.name.replace(/\.(md|markdown)$/i, ''), {
+        title: field('title'),
+        description: field('description'),
+        date: field('date'),
+        slug: field('slug'),
+        tag: field('tags')?.split(/[,，]/).map(tag => tag.trim()).filter(Boolean),
+      });
+      const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = slug + '.md';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = '已生成 ' + link.download;
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : '导入失败，请检查文件内容。';
+    }
+  });
+</script>
+
+<style>
+  form { display: grid; gap: 1rem; }
+  label { display: grid; gap: .3rem; }
+  input, textarea, button { font: inherit; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: .35rem; }
+  input, textarea { width: 100%; color: var(--ink); background: var(--paper); }
+  button { justify-self: start; color: var(--paper); background: var(--accent); cursor: pointer; }
+  [role='status'] { color: var(--accent); }
+</style>

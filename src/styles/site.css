@@ -42,5 +42,7 @@ time { color: var(--muted); font-variant-numeric: tabular-nums; }
 .footer { border-top: 1px solid var(--line); padding-block: 1.5rem; color: var(--muted); }
 @media (max-width: 38rem) {
   .shell { width: calc(100% - 2rem); }
+  .masthead { flex-wrap: wrap; justify-content: flex-start; padding-block: 1rem; }
+  .masthead nav { flex-wrap: wrap; }
   .post-list > li { grid-template-columns: 1fr; gap: .35rem; }
 }

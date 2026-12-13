@@ -6,6 +6,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 const links = [
   { href: base + '/', label: '首页', active: path === base },
   { href: base + '/posts/', label: '文章', active: path.startsWith(base + '/posts') },
+  { href: base + '/skills/', label: 'Skill Hub', active: path === base + '/skills' || path.startsWith(base + '/skills/') },
   { href: base + '/about/', label: '关于', active: path === base + '/about' },
 ];
 ---

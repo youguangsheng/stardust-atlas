@@ -12,4 +12,26 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+const sourceUrl = z.url({ protocol: /^https?$/ });
+
+const skillFields = {
+  title: z.string().trim().min(1),
+  description: z.string().trim().min(1),
+  tags: z.array(z.string()).default([]),
+  draft: z.boolean().default(false),
+};
+
+const skills = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/skills' }),
+  schema: z.discriminatedUnion('kind', [
+    z.object({ ...skillFields, kind: z.literal('own'), source: sourceUrl.optional() }),
+    z.object({
+      ...skillFields,
+      kind: z.literal('adopted'),
+      author: z.string().trim().min(1),
+      source: sourceUrl,
+    }),
+  ]),
+});
+
+export const collections = { posts, skills };

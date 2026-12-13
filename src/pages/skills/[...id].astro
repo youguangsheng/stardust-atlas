@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('skills', ({ data }) => !data.draft))
+    .map(skill => ({ params: { id: skill.id }, props: { skill } }));
+}
+
+const { skill } = Astro.props;
+const { data } = skill;
+const { Content } = await render(skill);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Layout title={data.title} description={data.description}>
+  <article class="reading">
+    <header>
+      <a href={base + '/skills/'}>返回 Skill Hub</a>
+      <h1 class="page-title">{data.title}</h1>
+      <p class="lede">{data.description}</p>
+      <p>{data.kind === 'own' ? '自建 Skill' : '作者 · ' + data.author}</p>
+      {data.source && <p><a href={data.source}>{data.kind === 'own' ? '源码' : '原始来源'}</a></p>}
+      {data.tags.length > 0 && <ul class="tags" aria-label="主题">{data.tags.map((tag: string) => <li>{tag}</li>)}</ul>}
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Layout>
