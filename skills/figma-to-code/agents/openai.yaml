@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figma 还原与逐项验收"
+  short_description: "从设计稿或截图实现前端页面，逐项核对遗漏、交互状态和浏览器证据"
+  default_prompt: "用 $figma-to-code 还原这个设计稿，重新对照原稿查漏，附上实页验收证据和未通过项。"
